@@ -68,7 +68,16 @@ class _AliceCallResponseWidgetState extends State<AliceCallResponseWidget>
   }
 
   List<Widget> _buildHeadersRows() {
-    return buildMapRows("Headers", _call.response?.headers);
+    final headers = _call.response?.headers;
+    return buildMapRows(
+      "Headers",
+      headers,
+      onCopy: () => copyToClipboard(
+        context,
+        formatHeadersForCopy(headers ?? {}),
+        label: 'Headers',
+      ),
+    );
   }
 
   List<Widget> _buildBodyRows() {
@@ -169,7 +178,7 @@ class _AliceCallResponseWidgetState extends State<AliceCallResponseWidget>
             onTap: () => AliceCore.inst.push(
               (_) => AliceJsonViewer(jsonObj: json),
             ),
-            child: getListRow("Body:", bodyContent),
+            child: _buildBodyRow(bodyContent),
           ),
         );
         return rows;
@@ -177,7 +186,7 @@ class _AliceCallResponseWidgetState extends State<AliceCallResponseWidget>
         // If parsing json fails, fall back to plain text
       }
     }
-    rows.add(getListRow("Body:", bodyContent));
+    rows.add(_buildBodyRow(bodyContent));
     return rows;
   }
 
@@ -191,8 +200,7 @@ class _AliceCallResponseWidgetState extends State<AliceCallResponseWidget>
         _call.response?.body,
         getContentType(headers),
       ) ?? "";
-      final widget = getListRow("Body:", bodyContent);
-      rows.add(widget);
+      rows.add(_buildBodyRow(bodyContent));
     } else {
       rows.add(
         getListRow(
@@ -210,6 +218,18 @@ class _AliceCallResponseWidgetState extends State<AliceCallResponseWidget>
       );
     }
     return rows;
+  }
+
+  Widget _buildBodyRow(String bodyContent) {
+    final body = _call.response?.body;
+    if (body == null || body == '') {
+      return getListRow("Body:", bodyContent);
+    }
+    return getCopyableListRow(
+      "Body:",
+      bodyContent,
+      () => copyToClipboard(context, formatBodyForCopy(body), label: 'Body'),
+    );
   }
 
   Map<String, String> _buildRequestHeaders() {

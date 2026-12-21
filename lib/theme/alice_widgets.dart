@@ -125,6 +125,38 @@ class AliceButton extends StatelessWidget {
   }
 }
 
+/// Small "Copy" action shown next to copyable values.
+class AliceCopyButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const AliceCopyButton({super.key, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.copy_rounded,
+              size: 14,
+              color: AliceColors.primary,
+            ),
+            const SizedBox(width: 4),
+            Text(
+              "Copy",
+              style: AliceStyles.captionBold.primary,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// Standardized Key-Value display row for details inspection.
 class AliceListRow extends StatelessWidget {
   final String name;

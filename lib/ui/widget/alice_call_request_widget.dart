@@ -20,7 +20,15 @@ class AliceCallRequestWidget extends StatelessWidget with AliceBaseMixin {
     if (body != null) {
       bodyContent = formatBody(body, getContentType(request.headers));
     }
-    rows.add(getListRow("Body:", bodyContent ?? "Body is empty"));
+    if (body == null || body == '') {
+      rows.add(getListRow("Body:", bodyContent ?? "Body is empty"));
+    } else {
+      rows.add(getCopyableListRow(
+        "Body:",
+        bodyContent ?? "",
+        () => copyToClipboard(context, formatBodyForCopy(body), label: 'Body'),
+      ));
+    }
 
     final formDataFields = request.formDataFields;
     if (formDataFields != null && formDataFields.isNotEmpty) {
@@ -39,7 +47,15 @@ class AliceCallRequestWidget extends StatelessWidget with AliceBaseMixin {
       }
     }
 
-    rows.addAll(buildMapRows("Headers", request.headers));
+    rows.addAll(buildMapRows(
+      "Headers",
+      request.headers,
+      onCopy: () => copyToClipboard(
+        context,
+        formatHeadersForCopy(request.headers),
+        label: 'Headers',
+      ),
+    ));
     rows.addAll(buildMapRows("Query Parameters", request.queryParameters));
 
     return Container(
