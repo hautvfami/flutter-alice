@@ -120,7 +120,7 @@ class AliceDioInterceptor extends InterceptorsWrapper {
 
     final headers = <String, String>{};
     response?.headers.forEach((header, values) {
-      headers[header] = values.toString();
+      headers[header] = values.join(', ');
     });
     httpResponse.headers = headers;
     return httpResponse;

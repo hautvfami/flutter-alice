@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_alice/helper/alice_extensions.dart';
 import 'package:flutter_alice/model/alice_http_call.dart';
 import 'package:flutter_alice/theme/theme.dart';
@@ -16,6 +15,11 @@ class AliceCallOverviewWidget extends StatelessWidget with AliceBaseMixin {
     rows.add(getListRow("Method: ", call.method));
     rows.add(getListRow("Server: ", call.server));
     rows.add(getListRow("Endpoint: ", call.endpoint));
+    rows.add(getCopyableListRow(
+      "URL: ",
+      call.uri,
+      () => copyToClipboard(context, call.uri, label: 'URL'),
+    ));
     rows.add(getListRow("Started:", call.request?.time.formattedTime ?? "-"));
     rows.add(getListRow("Finished:", call.response?.time.formattedTime ?? "-"));
     rows.add(getListRow("Duration:", call.duration.toFormattedDuration));
@@ -45,27 +49,7 @@ class AliceCallOverviewWidget extends StatelessWidget with AliceBaseMixin {
                 "cURL:",
                 style: AliceStyles.bodyBold,
               ),
-              GestureDetector(
-                onTap: () => _copyCurl(context, curl),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.copy_rounded,
-                        size: 14,
-                        color: AliceColors.primary,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        "Copy",
-                        style: AliceStyles.captionBold.primary,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              AliceCopyButton(onTap: () => _copyCurl(context, curl)),
             ],
           ),
           const SizedBox(height: 6),
@@ -91,16 +75,8 @@ class AliceCallOverviewWidget extends StatelessWidget with AliceBaseMixin {
     );
   }
 
-  void _copyCurl(BuildContext context, String curl) {
-    Clipboard.setData(ClipboardData(text: curl));
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('cURL copied to clipboard'),
-        duration: Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
-  }
+  void _copyCurl(BuildContext context, String curl) =>
+      copyToClipboard(context, curl, label: 'cURL');
 }
 
 
