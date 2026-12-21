@@ -54,6 +54,7 @@ class AliceDioInterceptor extends InterceptorsWrapper {
                     entry.value.filename ?? "",
                     entry.value.contentType.toString(),
                     entry.value.length,
+                    name: entry.key,
                   ))
               .toList();
         }
